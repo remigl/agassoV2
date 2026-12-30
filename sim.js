@@ -49,7 +49,7 @@ function predict(ball,p){
 }
 function game(random=Math.random){
  let me=player(1),bot=player(-1),ball={},crowd=[],memory=[0,0],time=0
- let g={me,bot,ball,crowd,memory,time,live:false,delay:0,turn:me,ai:'Observation',scores:{},level:1,charge:0,rally:0,sound:()=>{}}
+ let g={dust:[],me,bot,ball,crowd,memory,time,live:false,delay:0,turn:me,ai:'Observation',scores:{},level:1,charge:0,rally:0,sound:()=>{}}
  for(let i=0;i<42;i++){
   let s=i%2?1:-1
   crowd.push({...player(s),x:s*(6+random()*11),y:random()*34-14,dir:random()<.5?1:-1,watch:i%3===0})
@@ -119,11 +119,16 @@ function game(random=Math.random){
   g.turn=s===1?bot:me;g.turn.hop=.22;g.live=true;g.rally++;g.last=kind
   g.react=time+.32-.09*g.level+random()*.085;g.plan=null;g.scan=0
   g.bias=(random()-.5)*(.85-.3*g.level)
-  g.charge=0;g.sound('hit',b)
+  g.buffer=0;g.charge=0;g.sound('hit',b)
  }
  g.tick=(dt,i={x:0,y:0})=>{
   time+=dt;g.time=time;g.delay-=dt
   people(dt)
+  for(let n=g.dust.length-1;n>=0;n--){
+   let a=g.dust[n]
+   a.life-=dt*3.2;a.z+=a.v*dt;a.v-=dt*3;a.x+=dt*a.dx;a.y+=dt*a.dy
+   if(a.life<=0||a.z<0)g.dust.splice(n,1)
+  }
   if(!g.live){
    for(let p of [me,bot])move(p,-p.x,-8*p.s-p.y,dt)
    if(i.hit&&g.delay<=0)shoot(me,i,true)
@@ -134,7 +139,7 @@ function game(random=Math.random){
   if(b.hits>=2||abs(b.y)>21||abs(b.x)>14){
    let winner=p===me?bot:me
    winner.score++;g.live=false;g.delay=1.3;g.rally=0;g.charge=0;g.sound('end',b)
-   if(p===me)memory[+(b.x>0)]++
+   if(p===me)memory[+(b.x>0)]=min(5,memory[+(b.x>0)]+1)
    g.message=winner===me?'Point pour vous':'Point adverse'
    return
   }
@@ -144,6 +149,8 @@ function game(random=Math.random){
   }
   let target=g.forecast.best
   let dx=i.x*5,dy=i.y*5
+  if(i.hit&&p===me)g.buffer=time+.15
+  if(!i.hit&&p===me&&time>g.buffer)g.charge=max(0,g.charge-2*dt)
   if(p===me&&target){
    if(!i.x)dx=clip(target.x-me.x-.86*Math.sign(target.x-me.x),-.21,.21)
    if(!i.y)dy=clip(target.y-me.y-.4,-.17,.17)
@@ -153,6 +160,10 @@ function game(random=Math.random){
    if(abs(a.x)>7.8)x=-a.x
    if(a.s*a.y>-.95)y=-a.s*2
    if(a.s*a.y< -13)y=a.s*2
+   const brake=x*a.vx+y*a.vy<0&&hypot(a.vx,a.vy)>4.4
+   if(brake&&g.dust.length<40){
+    for(let n=0;n<3;n++)g.dust.push({x:a.x,y:a.y,z:.028,dx:a.vx*.27+sin(time*420+n),dy:a.vy*.24+cos(320*time+n),v:.42+.18*n,life:1})
+   }
    move(a,x,y,dt)
   }
   drive(me,dx,dy)
@@ -171,7 +182,7 @@ function game(random=Math.random){
   }
   let lateral=abs(b.x-p.x),front=(b.y-p.y)*p.s
   let miss=hypot(lateral-.96,front-.42,(b.z-1.15)*.37)
-  if((p===bot?a:i.hit)&&front>-.17&&front<1.08&&b.z>.21&&b.z<2.31&&lateral<1.42){
+  if((p===bot?a:(i.hit||time<g.buffer))&&front>-.17&&front<1.08&&b.z>.21&&b.z<2.31&&lateral<1.42){
    if(front<.52||b.z<.39||lateral>1.33){
     p.quality=clip(1.15-miss*.53-.043*hypot(p.vx,p.vy)+.09*p.energy,0,1)
     shoot(p,i)

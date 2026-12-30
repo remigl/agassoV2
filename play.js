@@ -18,7 +18,7 @@ g.sound=sound
 function start(){
  ac??=new AudioContext();ac.resume();help.hidden=true;paused=false
 }
-serve.onclick=()=>{start();g.tick(step,{x:0,y:0,hit:true});serve.blur()}
+serve.onclick=()=>{start();if(!g.live)g.tick(step,{x:0,y:0,hit:true});serve.blur()}
 onkeydown=e=>{
  let k=e.key.toLowerCase()
  if(e.repeat)return

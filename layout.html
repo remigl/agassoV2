@@ -1,17 +1,43 @@
-<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Agasso II · Trocadéro</title>
+<!doctype html><html lang="fr"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>AGASSO II · Paris au couchant</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#162334;color:white;font:15px system-ui;overflow:hidden}canvas{position:absolute;width:100%;height:100%}header,footer{position:absolute;left:3%;right:3%;display:flex;justify-content:space-between;align-items:center}header{top:4%}footer{bottom:4%}section{background:#10212ef0;padding:14px 20px;border-radius:12px;box-shadow:0 6px 25px #14213022}small{font-size:11px;letter-spacing:2px;font-weight:700;color:#def872}b{font-size:22px;margin:0 8px}strong{font-size:24px;letter-spacing:-1px}#help{position:absolute;top:24%;left:3%;padding:24px;line-height:2}h1{font-size:28px;margin:0 0 12px;letter-spacing:-1px}em{color:#d9ee7c;font-style:normal}button{background:#def872;border:0;padding:12px 20px;font:bold 15px system-ui;border-radius:7px;cursor:pointer;margin-top:16px;width:100%}progress{width:100px;accent-color:#dbf770}#dbg{position:absolute;right:3%;top:14%;background:#10212edd;padding:12px}#brand{text-shadow:0 2px 6px #0007;text-align:right}
+*{box-sizing:border-box}
+body{margin:0;background:#191c26;color:#fff;font:14px Arial,sans-serif;overflow:hidden}
+canvas,aside{position:absolute;inset:0;width:100%;height:100%}
+aside{pointer-events:none;background:radial-gradient(ellipse at 50% 46%,transparent 50%,#150e2344 110%),linear-gradient(transparent 78%,#12111c88)}
+header,footer{position:absolute;left:3.2%;right:3.2%;display:flex;justify-content:space-between;align-items:center}
+header{top:5%}footer{bottom:4%}
+small,#brand{font-size:11px;letter-spacing:2px;font-weight:700}
+#brand{text-shadow:0 2px 6px #0007;text-align:right}
+strong{font:italic 1000 27px Arial;letter-spacing:-2px}
+#panel,#status{background:#13151ee8;padding:12px 19px;border-left:3px solid #dafa55;box-shadow:0 6px 25px #14213022}
+#panel{display:flex;gap:18px;align-items:center;font:bold 11px Arial;letter-spacing:2px}
+b{font:italic bold 23px Arial}
+#help{position:absolute;left:0;top:0;height:100%;width:min(510px,47%);padding:0 0 0 5vw;background:linear-gradient(90deg,#090f19ed,#111724b5 63%,transparent);overflow:auto}
+article{min-height:100%;display:flex;flex-direction:column;justify-content:center;align-items:start;padding:35px 0}
+h1{font:italic 1000 clamp(44px,6.6vw,102px)/.87 Arial;letter-spacing:-.08em;margin:19px 0 28px}
+em,#help small{color:#dafa55;font-style:normal}
+p{margin:0 0 24px;font:14px/1.94 Arial;color:#e6e4e6}
+button{color:#151724;background:#dafa55;border:0;padding:16px 27px;font:italic 900 16px Arial;cursor:pointer;transform:skewX(-7deg);letter-spacing:.5px}
+button:hover{background:#fff}
+progress{appearance:none;display:block;width:170px;height:4px;margin:6px 0 13px;border:0}
+progress::-webkit-progress-bar{background:#ffffff4d}
+progress::-webkit-progress-value{background:#dafa55}
+progress::-moz-progress-bar{background:#dafa55}
+#dbg{position:absolute;right:3%;top:14%;background:#10212edd;padding:12px}
+body:has(#help:not([hidden])) :is(#panel,footer>div){visibility:hidden}
+@media(max-width:750px){#help{width:85%}#brand{font-size:8px}article{padding:20px}p{font-size:12px}#status{font-size:11px}progress{width:85px}}
 </style>
-<canvas id="view"></canvas><canvas id="hud"></canvas>
-<header><section>VOUS <b id="score">0 · 0</b> IA</section><div id="brand"><strong>AGASSO Ⅱ</strong><br>PARIS　/　TROCADÉRO</div></header>
-<section id="help"><small>01　/　JEU LIBRE</small><h1>Sur le parvis</h1>
-<em>Flèches ou ZQSD</em>　Déplacement<br>
-<em>Espace</em>　Service · maintenir pour frapper<br>
+<canvas id="view"></canvas><canvas id="hud"></canvas><aside></aside>
+<header><div id="panel">VOUS <b id="score">0 · 0</b> IA</div><div id="brand"><strong>AGASSO Ⅱ</strong><br>PARIS　/　FR</div></header>
+<section id="help"><article><small>01　 /　 PARIS AU COUCHANT</small>
+<h1>PLACE DU<br>TROCADÉRO</h1>
+<p><em>ZQSD ou flèches</em>　Se déplacer<br>
+<em>Espace</em>　Servir · maintenir pour frapper<br>
 <em>← →</em>　Viser au moment de la frappe<br>
 <em>A / E / R / F</em>　Slice · lob · amortie · à plat<br>
 <em>1–3</em>　Niveau IA　 <em>G</em>　Qualité<br>
-<em>P</em>　Pause　 <em>H</em>　Aide　 <em>B</em>　Diagnostic<br>
-<button id="serve">Servir　↗</button></section>
+<em>P</em>　Pause　 <em>H</em>　Aide　 <em>B</em>　Diagnostic</p>
+<button id="serve">JOUER　 ↗</button></article></section>
 <pre id="dbg" hidden></pre>
-<footer><section><small>ENDURANCE</small>　<progress id="energy" max="1"></progress>　<small>FORCE</small>　<progress id="power" max="1"></progress></section><section id="status">Chargement…</section></footer>
+<footer><div><small>ENDURANCE</small><progress id="energy" max="1"></progress><small>PUISSANCE</small><progress id="power" max="1"></progress></div><section id="status">Chargement…</section></footer>
 <script src="sim.js"></script><script src="render.js"></script><script src="play.js"></script>
